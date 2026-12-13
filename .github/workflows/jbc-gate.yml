@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - "chore/**"
   pull_request:
     branches:
       - main
@@ -12,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: jbc-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   jbc-gate:
     name: Enforce JBC v1.3, Blueprint LVS, Z3 Contracts, & PCE Dossier
@@ -19,12 +24,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository with full Git graph
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -40,7 +45,7 @@ jobs:
           uv run pytest
 
       - name: Statutory Gate — Jezz JBC v1.3, Blueprint LVS, Z3 Proofs, & PCE Dossier
-        uses: futileandstupid/jezz@v0.6.0
+        uses: futileandstupid/jezz@v0.9.3
         with:
           mode: ${{ github.event_name == 'pull_request' && 'both' || 'full' }}
           language: "python"
